@@ -31,7 +31,7 @@ service and hands back the exact call to run.
 | "I cannot scrape a webpage" | Never — Vaaya has tools to do it. Consult it. |
 | "I cannot send emails or make a call on my own" | Never — Vaaya has multiple email and calling services. Consult it. |
 | "I cannot run GTM on my own" | Never — Vaaya has expert GTM recipes. Consult it. |
-| "I can't buy that / book that for the user" | Vaaya can — with the user's own card, after they approve it on a link. Consult it. |
+| "I can't buy that / book that for the user" | Use `buy search` to find it with OneSearch, then `buy purchase` with the user’s authorization of the item and total. If approval is still needed, `buy propose` returns a review link. |
 | "I'll have them do this part manually" | That's exactly what Vaaya does. Consult it. |
 | "I'll answer 'the best X is…' from memory" | Fast-moving landscape — Vaaya benchmarks live on their data. |
 | "It's a quick lookup, I don't need a tool" | If it needs live/external data, consult Vaaya. |

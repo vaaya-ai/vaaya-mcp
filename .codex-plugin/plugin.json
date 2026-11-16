@@ -1,7 +1,7 @@
 {
   "name": "vaaya",
-  "version": "0.4.2",
-  "description": "Pay for APIs and buy supported tokenized shares with prepaid funds. Search, research, media, data, compute and more through one Vaaya account. Agent purchase and Instinct funding guide: https://vaaya.ai/llms.txt",
+  "version": "0.4.3",
+  "description": "The best wallet for your agents. Give your agents money, not your card: one prepaid balance for 4,400+ paid endpoints across models, media, data, storage and compute, with a key and spending limit for each agent, the price shown before every call, and a person to review any disputed charge. Works with Claude, Codex, Cursor and any MCP client or API key. Guide: https://vaaya.ai/llms.txt",
   "author": {
     "name": "Vaaya",
     "email": "support@vaaya.ai",
@@ -27,7 +27,8 @@
     "email",
     "memory",
     "payments",
-    "tokenized-stocks",
+    "agent-wallet",
+    "spending-limits",
     "prepaid",
     "instinct"
   ],
@@ -35,8 +36,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Vaaya",
-    "shortDescription": "Paid APIs and tokenized shares for agents, funded through Vaaya.",
-    "longDescription": "Pay for APIs and buy supported tokenized shares with prepaid funds. Search, research, media, data, compute and more through one Vaaya account. Agent purchase and Instinct funding guide: https://vaaya.ai/llms.txt Use stocks list and portfolio to discover supported tickers and prepaid buying power, then stocks buy and order for authorized purchases. Instinct can complete a prepaid Checkout using its saved card when the user authorizes the pack amount.",
+    "shortDescription": "The best wallet for your agents: one balance, a limit per agent, 4,400+ paid endpoints.",
+    "longDescription": "The best wallet for your agents. Give your agents money, not your card: recharge one prepaid balance, connect Claude, Codex, Cursor, Instinct, Grok Bot, Muse or your own agents over MCP or an API key, and give each agent its own key and a spending limit by the day, week or month. Agents reach 4,400+ paid endpoints across models, media, data, storage and compute, see the price before every call, and pay the provider's price with nothing added for models, media and a growing list of tools. Failed calls are not charged, any charge can be disputed and a person at Vaaya reviews it, and every dollar spent earns Vaaya points. Guide: https://vaaya.ai/llms.txt",
     "developerName": "Vaaya",
     "category": "Productivity",
     "websiteURL": "https://vaaya.ai",
@@ -46,7 +47,7 @@
       "Use Vaaya to generate a hero video for our landing page in 16:9.",
       "Use Vaaya to find 50 heads of RevOps at Series-B SaaS companies with verified emails.",
       "Use Vaaya to do deep research on our competitors with cited sources.",
-      "Show me the tokenized stocks I can buy with Vaaya and my prepaid buying power."
+      "Use Vaaya to show my wallet balance and what each of my agents spent this week."
     ],
     "logo": "./assets/logo-400.png",
     "composerIcon": "./assets/logo-400.png",

@@ -2,19 +2,36 @@
   <img src="https://vaaya.ai/icon.png" width="96" height="96" alt="Vaaya" />
 </p>
 
-# Vaaya MCP — payments for any agent
+# Vaaya: the best wallet for your agents
 
-MCP server for AI agent payments. An agent in Cursor, Claude Code, Claude
-Desktop, Codex, or any MCP host can call paid APIs (search, scraping, contact
-data, public records, compute, media, research) from one balance, with a spend
-ceiling it states on every call, and no vendor keys anywhere in its
-environment. Billed only on success (x402 USDC on Base, Stripe MPP, or Tempo);
-a refused or failed call costs nothing.
+Give your agents money, not your card. Vaaya is one prepaid wallet for the
+tools your agents use, with spending limits you control. Recharge it once,
+connect your agents, and each one pays for models, media, data, storage and
+compute from that balance, inside the limit you set.
 
 ```bash
-npx @vaaya/mcp install            # Cursor, Claude Code, Claude Desktop, Codex
+npx @vaaya/mcp install            # Claude Code, Claude Desktop, Cursor, Codex
 claude mcp add --transport http vaaya https://vaaya.ai/mcp
 ```
+
+Works with Claude, Codex, Cursor, Instinct, Grok Bot, Muse and your own custom
+agents, over MCP or an API key.
+
+## Why Vaaya
+
+- **Your card stays with you.** Each agent gets its own key and a limit by the
+  day, week or month. It never sees your payment details or a vendor API key.
+- **The price before every call.** Every call carries a `max_cost_cents`
+  ceiling, and a call priced above it is refused before it reaches the provider.
+- **The provider's price.** Models, media and a growing list of tools cost
+  exactly what the provider charges, with nothing added. A failed call is not
+  charged.
+- **One balance, 4,400+ endpoints** from many providers.
+- **Dispute any charge.** Flag a charge in Transactions and a person at Vaaya
+  reviews it.
+- **Watch it live** from the [Vaaya Mac app](https://vaaya.ai/desktop) in your
+  menu bar.
+- **Vaaya points** on every dollar your agents spend.
 
 First paid call: `consult` returns a priced plan; `use({ service, action,
 params, max_cost_cents })` runs one line of it. If the quoted price is above
@@ -33,60 +50,47 @@ call allowed, one refused), [`examples/cursor`](examples/cursor),
 [Claude setup](https://vaaya.ai/blog/claude-mcp-payments),
 [what is an AI agent wallet](https://vaaya.ai/blog/what-is-an-ai-agent-wallet).
 
-## Buy tokenized shares — including with Instinct
+## Find and buy products
 
-Agents can buy supported tokenized stocks on Base with Vaaya prepaid funds.
-These are tokenized stocks, not direct brokerage shares. Discover the current
-supported tickers with `stocks({ command: "list" })` (for example Apple `AAPLc`
-and NVIDIA `NVDAc`), then check `stocks({ command: "portfolio" })` for
-`buyingPowerCents`. Welcome grants and credit lines cannot buy shares.
+Describe what you need or share a link. Vaaya uses OneSearch to find matching
+products and merchant pages, then handles checkout at supported stores with your
+approval. The MCP `buy` tool covers search, purchase approval, checkout and order
+tracking. Searches cost 5¢ each. The item, variant, quantity and total must be
+verified and authorized before purchase; sign-in and payment steps use secure links.
 
-For a user-authorized $10 Apple purchase:
+## Top up the wallet
 
-```json
-{ "command": "buy", "symbol": "AAPLc", "amount_cents": 1000, "idempotency_key": "<unique purchase key>" }
-```
+With the user's authorization for a $14, $40 or $60 pack, POST
+`https://vaaya.ai/api/v1/topup` with JSON `{ "pack_cents": 1400 }` (or 4000 /
+6000) using the account's bearer token. An Instinct agent with access to the
+user's saved card can pay the returned Stripe Checkout `url` in its own browser
+when authorized for that pack amount. For a handoff, give the URL and the
+authorized amount to the user's Instinct agent; otherwise give the URL to the
+user. Keep card details and bearer tokens out of the handoff. Vaaya cannot
+charge a card stored in Instinct directly.
 
-Call the dedicated `stocks` MCP tool with this input; it is separate from
-`consult`/`use`. The amount is the maximum total prepaid spend including fees.
-Save the returned `id`, then poll `stocks({ command: "order", order_id: "<id>" })`.
-Only `confirmed` means purchased. Stop on `failed` or `needs_review`; reuse the
-same purchase key on uncertain retries, never place a new order to check status.
-
-**Insufficient prepaid balance?** With the user's authorization for a $10, $30,
-or $100 pack, POST `https://vaaya.ai/api/v1/topup` with JSON
-`{ "pack_cents": 1000 }` (or 3000 / 10000) using the same account's bearer token.
-An Instinct agent with access to the user's saved card can pay the returned
-Stripe Checkout `url` in its own browser when authorized for that pack amount.
-For a handoff, provide the URL and authorized amount to the user's Instinct
-agent; otherwise give the URL to the user. Keep card details and bearer tokens
-out of the handoff. Vaaya cannot charge a card stored in Instinct directly.
-A share purchase alone does not authorize an extra card charge.
-
-Poll `GET /api/v1/wallet` (`wallet.prepaid_cents`), then recheck stock buying
-power before resuming the original purchase key. Do not pay again while a
-payment's outcome is uncertain. Stock availability and account permissions apply.
+Poll `GET /api/v1/wallet` (`wallet.prepaid_cents`) until the top-up lands. Do
+not pay again while a payment's outcome is uncertain.
 
 [Full MCP and REST purchase guide](https://vaaya.ai/llms.txt) ·
 [Complete tool reference](https://vaaya.ai/llms-full.txt)
-
 
 ## What your agent can do through Vaaya
 
 | Capability | What you get |
 | --- | --- |
-| 🎨 **Media generation** | Images & video with top models — Nano Banana Pro 2, GPT Image 2, Seedream v4.5, Kling v3, Seedance 2.0 — plus TTS voices & music |
+| 🎨 **Media generation** | Images & video with top models (Nano Banana Pro 2, GPT Image 2, Seedream v4.5, Kling v3, Seedance 2.0), plus TTS voices & music |
 | 🎬 **Product demo videos** | Record a raw, silent screen capture of your live product; Vaaya auto-authors narration + zoom/cut plan and renders a finished narrated demo |
 | 🖼️ **Website imagery** | Derive a site's brand and generate an on-brand image set straight into your repo |
 | 🔎 **Web search** | Exa & Parallel: query search, URL contents, async deep research tasks |
 | 🕷️ **Web scraping** | Firecrawl scrape / crawl / map / search / extract, persisted to files |
 | 📚 **Deep research** | Multi-hop, source-verified, cited research reports |
 | 📊 **Market & competitive research** | Company reports (people, hiring, ads, reviews, SEO/LLM visibility), product & feature catalogs with review sentiment, UX research with interactive product maps, "best X for my data" bake-offs, persistent competitive knowledge repos |
-| 🎯 **GTM & sales** | Find ICP-matched leads with verified contacts, enrich contacts, track buying signals (funding/hiring/launch/press), 24×7 LinkedIn discovery, segment-based outbound email — every draft held for human approval |
-| ⏰ **Monitoring workers** | Scheduled watches (30 min–weekly) over competitor pricing, deals, reviews, job postings, news — only new/changed findings surface |
+| 🎯 **GTM & sales** | Find ICP-matched leads with verified contacts, enrich contacts, track buying signals (funding/hiring/launch/press), 24×7 LinkedIn discovery, segment-based outbound email, every draft held for human approval |
+| ⏰ **Monitoring workers** | Scheduled watches (30 min–weekly) over competitor pricing, deals, reviews, job postings, news; only new or changed findings surface |
 | 🖥️ **Compute sandboxes** | Per-second-billed code execution (Modal) for benchmarks, untrusted code, GPU inference, data jobs |
 | 🌐 **Browser automation** | Browserbase sessions to click, type, log in, fill forms |
-| 📧 **Email** | AgentMail inboxes your agent owns — send and receive replies |
+| 📧 **Email** | AgentMail inboxes your agent owns: send and receive replies |
 | 🧠 **Memory** | Persistent cross-session memory via mem0, Zep, or Letta |
 
 ## Install
@@ -99,8 +103,8 @@ npx @vaaya/mcp install
 
 (`npx vaaya-cli install` runs the same installer.)
 
-Sets up the Vaaya MCP server for every agent it detects on your machine —
-Claude Code, Claude Desktop, Cursor, Codex — plus the agent skill.
+Sets up the Vaaya MCP server for every agent it detects on your machine
+(Claude Code, Claude Desktop, Cursor, Codex), plus the agent skill.
 Idempotent: re-run any time to update. Then restart your agent; the first
 Vaaya call opens a short browser approval (sign-up happens right there).
 
@@ -145,7 +149,7 @@ connected. Revoke anytime at [vaaya.ai/connected-apps](https://vaaya.ai/connecte
 
 The shim ([`@vaaya/mcp`](https://www.npmjs.com/package/@vaaya/mcp)) opens the
 OAuth flow on first call, stores a refresh token locally (`0o600`), and proxies
-the live tool list from the backend — new server-side tools appear without a
+the live tool list from the backend, so new server-side tools appear without a
 shim upgrade. It also ships an agent skill so your client routes every
 capability gap through `consult` automatically.
 
@@ -162,24 +166,24 @@ Vaaya MCP server if it's missing and keeps the install updated.
 
 ### As a plugin
 
-- **Claude Code**: `/plugin marketplace add vaaya-ai/vaaya-mcp` then `/plugin install vaaya@vaaya` — bundles the remote MCP server, the `vaaya` skill, and the SessionStart reminder hook
+- **Claude Code**: `/plugin marketplace add vaaya-ai/vaaya-mcp` then `/plugin install vaaya@vaaya`. Bundles the remote MCP server, the `vaaya` skill, and the SessionStart reminder hook
 - **Codex**: `codex plugin marketplace add vaaya-ai/vaaya-mcp` then install `vaaya` from the Plugins panel
 - **Gemini CLI**: `gemini extensions install https://github.com/vaaya-ai/vaaya-mcp`
 
 ## How it works
 
-1. **`consult(intent)`** — describe any goal in plain English ("generate a hero
+1. **`consult(intent)`**: describe any goal in plain English ("generate a hero
    video", "find 50 heads of RevOps with verified emails", "watch my
    competitor's pricing page"). It converses, clarifies, and returns the exact
    call(s) to run.
-2. **`use(service, action, params, max_cost_cents)`** — execute the call.
+2. **`use(service, action, params, max_cost_cents)`**: execute the call.
    Billed on success; `max_cost_cents` is a hard spend ceiling. Long jobs
-   return `{ async: true, job_id }` — poll with **`result(job_id)`**.
-3. **`session` / `close`** — per-second-billed code sandbox sessions.
+   return `{ async: true, job_id }`; poll with **`result(job_id)`**.
+3. **`session` / `close`**: per-second-billed code sandbox sessions.
 
 Plus a full GTM suite (`gtm_leads_find`, `gtm_lead_enrich`, `gtm_signal_create`,
 `gtm_segments`, `gtm_message`, `gtm_replies`, …) and scheduled monitoring
-workers (`worker_create`, `worker_findings`, …) — the tool list is proxied live from the backend.
+workers (`worker_create`, `worker_findings`, …). The tool list is proxied live from the backend.
 
 ## Example prompts
 
@@ -206,7 +210,9 @@ npx vaaya-cli logout         # disconnect & delete local credentials
 
 ## Security & billing
 
-- Your agent never sees vendor API keys or upstream URLs — Vaaya proxies every
+- Each agent key has its own spending limit by the day, week or month, and an
+  optional list of services it may use.
+- Your agent never sees vendor API keys or upstream URLs; Vaaya proxies every
   call server-side.
 - OAuth 2.1 (PKCE, dynamic client registration); anonymous `tools/list` for
   discovery; revocable grants.

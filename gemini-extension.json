@@ -1,7 +1,7 @@
 {
   "name": "vaaya",
-  "version": "0.4.2",
-  "description": "Pay for APIs and buy supported tokenized shares with prepaid funds. Search, research, media, data, compute and more through one Vaaya account. Agent purchase and Instinct funding guide: https://vaaya.ai/llms.txt",
+  "version": "0.4.3",
+  "description": "The best wallet for your agents. Give your agents money, not your card: one prepaid balance for 4,400+ paid endpoints across models, media, data, storage and compute, with a key and spending limit for each agent, the price shown before every call, and a person to review any disputed charge. Works with Claude, Codex, Cursor and any MCP client or API key. Guide: https://vaaya.ai/llms.txt",
   "mcpServers": {
     "vaaya": {
       "httpUrl": "https://vaaya.ai/mcp"

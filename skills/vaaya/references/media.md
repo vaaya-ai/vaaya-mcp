@@ -21,7 +21,8 @@ the correct pipeline. Pick the cheaper of two models only when quality is otherw
   returns `{ job_id, async: true }` immediately. Poll `result({ job_id })` until
   `status: "succeeded"`. Never re-run `use` to check — that starts a new paid job. Firing
   several async jobs in parallel is fine.
-- `gpt-image-2` is slow even as a sync call — run it one at a time, never batched.
+- `gpt-image-2` is slow even as a sync call — run it one at a time, never batched. The
+  `gpt-image-2-5--flare--*` variants run at ~half that latency (`--sunburst--*` is slower).
 
 ## Staging input files — `fal/upload` (1¢)
 
@@ -46,17 +47,22 @@ When to pick:
 - **Default for everything photographic** (heroes, backgrounds, people, abstract brand
   visuals, social/OG cards) → `nano-banana-pro`. Most photoreal model; up to 4K.
 - **Readable text inside the image** (diagrams, infographics, labels, flowcharts) →
-  `gpt-image-2`. The only model with reliable in-image text. Slow; one at a time.
+  `gpt-image-2-5--flare--text-to-image` (default — top-tier instruction-following and
+  in-image text, higher quality than `gpt-image-2` at ~half the latency). Use
+  `gpt-image-2-5--sunburst--text-to-image` when you need more detail (slower). `gpt-image-2`
+  stays as the older alternative — reliable in-image text but slow; one at a time.
 - **Photoreal human/scene still, especially one you will animate** →
   `seedream--v5-pro--text-to-image`. Bulk/iteration where quality already suffices →
-  `seedream--v4-5--text-to-image` (4¢).
+  `seedream--v4-5--text-to-image` (5¢).
 
 | Model key | Price | Notes |
 |---|---|---|
-| `nano-banana-pro` | 33¢ | Params: `prompt`, `aspect_ratio` (`1:1` `16:9` `4:3` `3:4` `9:16` …), `resolution` (`1K`/`2K`/`4K`). Character consistency via reference `image_url`. |
-| `gpt-image-2` | 24¢ | Params: `prompt`, `image_size` as `{width,height}` object (1024×1024, 1536×1024, 1024×1536); a `"1024x1024"` string is auto-coerced. |
-| `seedream--v5-pro--text-to-image` | 18¢ | Up to 2K. Pass `enable_safety_checker: true` when generating images. |
-| `seedream--v4-5--text-to-image` | 4¢ | Cheap sibling for bulk/iteration. Pass `enable_safety_checker: true`. |
+| `nano-banana-pro` | 40¢ | Params: `prompt`, `aspect_ratio` (`1:1` `16:9` `4:3` `3:4` `9:16` …), `resolution` (`1K`/`2K`/`4K`). Character consistency via reference `image_url`. |
+| `gpt-image-2-5--flare--text-to-image` | 12¢ | **Default for in-image text.** Higher quality than `gpt-image-2` at ~half the latency; top-tier instruction-following and in-image text rendering. Params like `gpt-image-2`. |
+| `gpt-image-2-5--sunburst--text-to-image` | 12¢ | Slower, more detail. Same params and strengths as Flare. |
+| `gpt-image-2` | 29¢ | Older alternative. Params: `prompt`, `image_size` as `{width,height}` object (1024×1024, 1536×1024, 1024×1536); a `"1024x1024"` string is auto-coerced. |
+| `seedream--v5-pro--text-to-image` | 17¢ | Up to 2K. Pass `enable_safety_checker: true` when generating images. |
+| `seedream--v4-5--text-to-image` | 5¢ | Cheap sibling for bulk/iteration. Pass `enable_safety_checker: true`. |
 
 Gotchas:
 - **Nano Banana Pro takes ratios + resolution tiers, not exact pixels.** Generate the
@@ -76,11 +82,13 @@ Stage local files via `fal/upload` first.
 
 | Model key | Price | Notes |
 |---|---|---|
-| `nano-banana-pro--edit` | 33¢ | Default editor — photoreal, character-consistent edits. |
-| `seedream--v5-pro--edit` | 18¢ | Photoreal editing/compositing; multi-image `image_urls`. |
-| `seedream--v4-5--edit` | 4¢ | Budget edit sibling. |
-| `gpt-image-2--edit` | 24¢ | Edit while adding readable text/labels. |
-| `image-background-removal` | 5¢ | Sync. Param: `image_url`. Returns transparent PNG cutout. |
+| `nano-banana-pro--edit` | 40¢ | Default editor — photoreal, character-consistent edits. |
+| `seedream--v5-pro--edit` | 17¢ | Photoreal editing/compositing; multi-image `image_urls`. |
+| `seedream--v4-5--edit` | 5¢ | Budget edit sibling. |
+| `gpt-image-2-5--flare--edit` | 13¢ | **Default for edits that add readable text/labels** — upgrade over `gpt-image-2--edit`, top-tier instruction-following at ~half the latency. |
+| `gpt-image-2-5--sunburst--edit` | 13¢ | Slower, more detail. |
+| `gpt-image-2--edit` | 29¢ | Older alternative for editing while adding readable text/labels. |
+| `image-background-removal` | 6¢ | Sync. Param: `image_url`. Returns transparent PNG cutout. |
 
 ## Video — generation
 
@@ -98,24 +106,24 @@ Route on the CONTENT of the ask, not the words the caller used:
 
 | Model key | Price | Notes |
 |---|---|---|
-| `minimax-h3--reference-to-video` | ~34¢/s @2K | **Scene default.** `prompt` (shot script), `reference_image_urls[]`, `duration` 5–15, `aspect_ratio`. First 5 refs free, ~11¢ each beyond. |
-| `minimax-h3--image-to-video` | ~34¢/s @2K | `prompt`, `image_url` (first frame; output aspect follows it), optional `end_image_url`, `duration` 5–15. |
-| `minimax-h3--text-to-video` | ~34¢/s @2K | Vague asks only. `prompt`, `duration`, `aspect_ratio`. |
-| `seedance-2-0--fast--image-to-video` | 135¢ | Cheapest image-to-video. 480p/720p only. |
-| `seedance-2-0--fast--reference-to-video` | 134¢ | Fast from reference. 480p/720p only. |
-| `seedance-2-0--image-to-video` | 336¢ | Standard; adds 1080p. |
-| `seedance-2-0--reference-to-video` | 677¢ | Standard from reference; 1080p. |
-| `seedance-2-0--fast--text-to-video` | 400¢ | 480p/720p only. |
-| `seedance-2-0--text-to-video` | 500¢ | Standard; 1080p. |
-| `kling-video--v3--pro--text-to-video` | 185¢ | Cheapest text-to-video. |
-| `kling-video--v3--pro--image-to-video` | 185¢ | |
-| `kling-video--v3--standard--text-to-video` | 208¢ | |
-| `kling-video--v3--standard--image-to-video` | 208¢ | |
+| `minimax-h3--reference-to-video` | ~31¢/s @2K | **Scene default.** `prompt` (shot script), `reference_image_urls[]`, `duration` 5–15, `aspect_ratio`. First 5 refs free, ~10¢ each beyond. |
+| `minimax-h3--image-to-video` | ~31¢/s @2K | `prompt`, `image_url` (first frame; output aspect follows it), optional `end_image_url`, `duration` 5–15. |
+| `minimax-h3--text-to-video` | ~31¢/s @2K | Vague asks only. `prompt`, `duration`, `aspect_ratio`. |
+| `seedance-2-0--fast--image-to-video` | 162¢ | Cheapest image-to-video. 480p/720p only. |
+| `seedance-2-0--fast--reference-to-video` | 161¢ | Fast from reference. 480p/720p only. |
+| `seedance-2-0--image-to-video` | 404¢ | Standard; adds 1080p. |
+| `seedance-2-0--reference-to-video` | 813¢ | Standard from reference; 1080p. |
+| `seedance-2-0--fast--text-to-video` | 480¢ | 480p/720p only. |
+| `seedance-2-0--text-to-video` | 600¢ | Standard; 1080p. |
+| `kling-video--v3--pro--text-to-video` | 222¢ | Cheapest text-to-video. |
+| `kling-video--v3--pro--image-to-video` | 222¢ | |
+| `kling-video--v3--standard--text-to-video` | 250¢ | |
+| `kling-video--v3--standard--image-to-video` | 250¢ | |
 
 Gotchas:
 - **All clips cap at 15s.** Longer pieces = segment the script and stitch (see CueFrame).
 - **H3 is billed per second** — always pass an explicit `duration` (defaults to a short 5s
-  otherwise). Resolution is pinned to 2K. `max_cost_cents: 1521` covers the 15s max plus a
+  otherwise). Resolution is pinned to 2K. `max_cost_cents: 1404` covers the 15s max plus a
   large reference cast.
 - **H3 is unrestricted** — real people, celebrities, film/TV recreations work. For a
   reference-to-video scene: search the web for the REAL image of every named character,
@@ -134,18 +142,18 @@ No turnkey avatar recipe ships today — these are atomic blocks (avatar frame v
 
 | Model key | Price | Notes |
 |---|---|---|
-| `seedance-2-0--fast--image-to-video` | 135¢ | Talking-head loop: set `image_url` = `end_image_url` = avatar frame, `generate_audio: true`. |
-| `sync-lipsync--v2` | 500¢ | Async. Sync a talking-head video to an audio track: `video_url`, `audio_url`. Loop mode is preset, so a short seamless clip auto-covers a longer voiceover. Pass `max_cost_cents: 550`. |
-| `video-background-removal` | 20¢ | Async. Alpha-channel cutout of a person from video: `video_url`, `output_codec: "vp9"`. Only for the full-frame cut-out presenter look. |
+| `seedance-2-0--fast--image-to-video` | 162¢ | Talking-head loop: set `image_url` = `end_image_url` = avatar frame, `generate_audio: true`. |
+| `sync-lipsync--v2` | 600¢ | Async. Sync a talking-head video to an audio track: `video_url`, `audio_url`. Loop mode is preset, so a short seamless clip auto-covers a longer voiceover. Pass `max_cost_cents: 660`. |
+| `video-background-removal` | 24¢ | Async. Alpha-channel cutout of a person from video: `video_url`, `output_codec: "vp9"`. Only for the full-frame cut-out presenter look. |
 
-## Subtitles — `video-subtitles` (80¢, async)
+## Subtitles — `video-subtitles` (96¢, async)
 
 Auto-transcribes a video and burns in styled captions. Params: `video_url`, `preset`,
 `language` (e.g. `en-US`), `customization { position top|center|bottom, shadow
 none|min|mid|max, text_customizations.baseline { font, color } }`. Returns
 `{ video: { url } }`.
 
-## Music — `minimax-music--v2-6` (15¢, sync)
+## Music — `minimax-music--v2-6` (18¢, sync)
 
 Instrumental background bed, never a song — no-vocals and lossless WAV output are preset.
 One param: `prompt` (style/mood/genre/BPM, e.g. "uplifting energetic electronic track,
@@ -160,8 +168,8 @@ fixed length and the video assembler loops + trims it, so generate it last.
 
 | Service call | Price | Params |
 |---|---|---|
-| fal `elevenlabs--tts--turbo-v2-5` | 5¢ / 1000 chars (5¢ min) | `text` (the EXACT words to speak — no stage directions, no markdown), `voice` (preset name below, default `Liam`), optional `language_code` (ISO 639-1). Pace is pinned to a natural speed 1. |
-| fal `seed-speech--tts--v2` | 3¢ / 1000 chars (3¢ min) | `text`, `voice` (seed-speech voice id), `speed` 0.5–2.0 (default 1.2). Budget alternative for direct callers. |
+| fal `elevenlabs--tts--turbo-v2-5` | 6¢ / 1000 chars (6¢ min) | `text` (the EXACT words to speak — no stage directions, no markdown), `voice` (preset name below, default `Liam`), optional `language_code` (ISO 639-1). Pace is pinned to a natural speed 1. |
+| fal `seed-speech--tts--v2` | 4¢ / 1000 chars (4¢ min) | `text`, `voice` (seed-speech voice id), `speed` 0.5–2.0 (default 1.2). Budget alternative for direct callers. |
 | `deepgram/speak` | 1¢ / 250 chars (2¢ min) | `text` (max 2,000 chars — chunk longer), `voice` (default `aura-2-thalia-en` clear female; `aura-2-apollo-en` confident male, `aura-2-asteria-en` warm female, `aura-2-orion-en` deep male, `aura-2-zeus-en` authoritative male). Returns hosted MP3 `url`. |
 | `sarvam/speak` | 1¢ / 250 chars (2¢ min) | `text` (max 1,500 chars), `target_language_code` required (e.g. `"hi-IN"`, `"en-IN"`), optional `speaker` (`anushka`/`manisha`/`vidya` female, `abhilash`/`karun`/`hitesh` male). Returns hosted WAV `url`. |
 

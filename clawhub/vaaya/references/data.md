@@ -126,7 +126,7 @@ comments) at ~1¢. **`apify`** actors = bulk collection — price ≈ `maxItems`
 per-result rate (1¢ min), sync ~10–15s; keep `maxItems` small (it sets both cost and
 latency, and you pay the requested cap even if fewer rows return). Key Apify actions
 (identifier param varies — URLs vs usernames vs search terms): `tweets` (`searchTerms`),
-`x-followers`, `linkedin-posts` (`targetUrls`), `linkedin-jobs`, `reddit-posts`,
+`x-followers`, `linkedin-posts` (`targetUrls`), `reddit-posts`,
 `reddit-comments`, `youtube-videos`, `youtube-comments`, `instagram-posts`/`-profile`/
 `-hashtag`, `tiktok-posts`/`-profile`/`-comments`/`-video`, `facebook-posts`/`-pages`/
 `-groups`/`-ads`, `gmaps-places`/`-reviews`/`-contacts`, `amazon-reviews`/`-product`,
@@ -203,17 +203,19 @@ across stockx/goat/etc — every action takes `marketplace`).
 ## 6. Onchain & prediction markets
 
 Three gateways; endpoints are params — find exact slugs with `vaaya/discover` (free).
-Picking a lane: quick price/TVL reads → `kadec0` (1¢) or `blockrun` surf; prediction
+Picking a lane: quick price/TVL reads → `kadec0` (check availability); prediction
 markets → `blockrun` pm; wallet/token forensics + crypto-social signal → `heurist`
 (2–5¢). Generic web search/news stays on your search tools.
 
-- **`blockrun/fetch`** (1–2¢ typical) — market + prediction-market reads.
-  Crypto: `/api/v1/surf/market/price|ranking|fear-greed|onchain-indicator`,
-  `exchange/price|perp`, `news/feed`, `social/mindshare`, `onchain/gas-price`.
-  Prediction markets: `/api/v1/pm/polymarket/markets|events|trades|positions|leaderboard`,
-  `kalshi/markets`, `sports/markets`, `binance/candles/<SYMBOL>`, cross-venue
-  `markets/search`. Example: `blockrun/fetch { "endpoint": "/api/v1/pm/kalshi/markets", "q": "fed rates" }`.
-  This is research data access; actual trading positions go through the trade tools.
+- **`blockrun/fetch`** (1¢ cap) — prediction-market and Binance history reads.
+  Surf retired on 2026-09-06; sports and the old canonical market routes are
+  unavailable. Discover supported PM operations with `vaaya/discover`.
+  Templates expose path fields separately: `{ "endpoint": "/api/v1/pm/binance/candles/{symbol}", "symbol": "BTCUSDT" }`.
+  Use `search` on market lists and `q` on `/api/v1/pm/markets/search`.
+  History endpoints require time ranges; consult the per-endpoint schema for
+  units and required filters. Token IDs must remain strings.
+  **`blockrun/submit`** handles POST bulk wallet identities with `addresses`.
+
 - **`heurist/agent`** (2–5¢, POST, endpoint `/x402/agents/<Agent>/<tool>`, args flat in
   body) — wallet and token forensics: `EtherscanAgent/get_address_history|get_erc20_top_holders`,
   `ZerionWalletAnalysisAgent/fetch_wallet_tokens|fetch_wallet_nfts`,

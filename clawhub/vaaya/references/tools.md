@@ -29,7 +29,7 @@ work returns `{ async: true, job_id }`.
 Payment errors (HTTP 402, `ok:false`): `credits_required` — the account is out of
 credit (balance and card-backed credit line fully drawn). The response includes a
 `credits_url`. Do NOT retry — relay `credits_url` to the user so they can buy a
-prepaid pack ($10 / $30 / $100) or add a card to activate their credit line, then
+prepaid pack ($14 / $40 / $60) or add a card to activate their credit line, then
 continue once they've topped up.
 
 ```
