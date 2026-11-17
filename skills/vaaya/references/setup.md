@@ -55,14 +55,22 @@ npx -y @vaaya/mcp install --token <vst_…>
 Either form is also available as `npx -y vaaya-cli install [--token <vst_…>]`, which is
 the same installer reached through the `vaaya` command's own package.
 
-This runs the published [`@vaaya/mcp`](https://www.npmjs.com/package/@vaaya/mcp) package
-and does exactly two things: it wires Vaaya into whichever agents it finds (Claude Code,
-Claude Desktop, Cursor, Codex) by editing their MCP config files (`~/.claude.json`,
-`~/.cursor/mcp.json`, `~/.codex/config.toml`, Claude Desktop's config), and it runs
-`npm i -g vaaya-cli` for the `vaaya` command (skip that with `--no-cli`; if the global
-install fails it says so and carries on). Nothing else: no piped remote scripts, no sudo,
-no secrets handled, credentials stay on the machine, revocable at
-https://vaaya.ai/connected-apps. It is idempotent and safe to run mid-session; re-run any
+This runs the published [`@vaaya/mcp`](https://www.npmjs.com/package/@vaaya/mcp) package.
+It wires Vaaya into whichever agents it finds (Claude Code, Claude Desktop, Cursor, Codex)
+by editing their MCP config files (`~/.claude.json`, `~/.cursor/mcp.json`,
+`~/.codex/config.toml`, Claude Desktop's config). By default it also adds this skill
+(`~/.claude/skills/vaaya`), a short Vaaya section in `~/.claude/CLAUDE.md` and
+`~/.codex/AGENTS.md`, a Claude Code SessionStart hook and a Cursor rule; `--minimal`
+writes only the MCP entries. It runs `npm i -g vaaya-cli` for the `vaaya` command (skip
+that with `--no-cli`; if the global install fails it says so and carries on). Tell the user
+what it changed: the installer prints a receipt of every file it touched. No piped remote
+scripts, no sudo, no secrets handled, credentials stay on the machine, revocable at
+https://vaaya.ai/connected-agents.
+
+Claude Code connects over HTTP and signs in on its own: after installing, the user opens
+Claude Code, types `/mcp`, picks **vaaya** and chooses **Authenticate**. When Claude Code
+is the only agent on the machine, the installer skips its own browser sign-in for that
+reason. It is idempotent and safe to run mid-session; re-run any
 time to refresh. Until the tools load natively, the `npx` CLI above already gives you the
 full capability set in this session.
 
