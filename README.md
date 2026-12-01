@@ -219,9 +219,16 @@ npx vaaya-cli logout         # disconnect & delete local credentials
 - Pay-per-call on x402 (USDC on Base), Stripe MPP/SPT, or Tempo. Failed calls
   are never charged. Every call carries a `max_cost_cents` guard.
 
+## Try it on Glama
+
+[![vaaya-ai/vaaya-mcp MCP server](https://glama.ai/mcp/servers/vaaya-ai/vaaya-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vaaya-ai/vaaya-mcp)
+
+Vaaya is listed on [Glama](https://glama.ai/mcp/servers/vaaya-ai/vaaya-mcp). There you can browse its tools, check its quality score, and test it in the [MCP Inspector](https://glama.ai/mcp/inspector) before you install it.
+
 ## Links
 
 - Website & docs: https://vaaya.ai
 - Agent-readable docs (llms.txt): https://vaaya.ai/llms.txt · full tool reference: https://vaaya.ai/llms-full.txt
 - npm: https://www.npmjs.com/package/@vaaya/mcp · https://www.npmjs.com/package/vaaya-cli
+- Glama: https://glama.ai/mcp/servers/vaaya-ai/vaaya-mcp
 - Support: support@vaaya.ai
